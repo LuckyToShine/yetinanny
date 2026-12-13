@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Name=Bloqueador de dominios
+Name[es]=Bloqueador de dominios
+Name[en]=Domain Blocker
+GenericName=Control parental
+GenericName[es]=Control parental
+GenericName[en]=Parental Control
+Comment=Impide abrir los sitios que elijas en este equipo
+Comment[es]=Impide abrir los sitios que elijas en este equipo
+Comment[en]=Block the websites you choose on this computer
+Exec=yetinanny
+Icon=yetinanny
+Terminal=false
+Categories=Settings;System;
+StartupNotify=false

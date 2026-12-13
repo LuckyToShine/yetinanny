@@ -1,4 +1,0 @@
-#!/bin/bash
-sudo rm -rf /usr/lib/linuxmint/mintnanny
-sudo cp -R usr /
-sudo mintnanny

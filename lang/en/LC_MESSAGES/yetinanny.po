@@ -1,0 +1,55 @@
+# English strings for yetinanny. The Spanish source strings live in ui/yetinanny.slint.
+msgid ""
+msgstr ""
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Bloqueador de dominios"
+msgstr "Domain Blocker"
+
+msgid "Los sitios de esta lista no abren en este equipo."
+msgstr "Sites on this list do not open on this computer."
+
+msgid "ejemplo.com"
+msgstr "example.com"
+
+msgid "Dominio que quieres bloquear"
+msgstr "Domain you want to block"
+
+msgid "Bloquear"
+msgstr "Block"
+
+msgid "{} no es un nombre de dominio válido."
+msgstr "{} is not a valid domain name."
+
+msgid "Los nombres de dominio deben empezar y terminar con una letra o un número, y solo pueden tener letras, números, puntos y guiones."
+msgstr "Domain names must start and end with a letter or a digit, and can only contain letters, digits, dots and hyphens."
+
+msgid "Ejemplo: mi.dominio1.com"
+msgstr "Example: my.number1domain.com"
+
+msgid "No se pudo guardar la lista: {}"
+msgstr "Could not save the list: {}"
+
+msgid "Dominios bloqueados: {}"
+msgstr "Blocked domains: {}"
+
+msgid "Desbloquear"
+msgstr "Unblock"
+
+msgid "Aún no hay dominios bloqueados."
+msgstr "No blocked domains yet."
+
+msgid "Cambios sin aplicar"
+msgstr "Changes not applied yet"
+
+msgid "No se pudo abrir Konsole: {}. Aplica los cambios en una terminal con:"
+msgstr "Could not open Konsole: {}. Apply the changes in a terminal with:"
+
+msgid "La lista ya está guardada. El bloqueo empieza a valer cuando se reconstruye el sistema con:"
+msgstr "The list is saved. Blocking takes effect once the system is rebuilt with:"
+
+msgid "Aplicar ahora"
+msgstr "Apply now"

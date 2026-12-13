@@ -1,0 +1,286 @@
+import { LineEdit, StandardListView } from "std-widgets.slint";
+
+// Same Brand global as yetiwelcome (palette from the Yeti Linux website, light only).
+global Brand {
+    out property <color> sapphire: #0F4C9E;
+    out property <color> sapphire-hover: #0B3A7A;
+    out property <color> sapphire-deep: #081C3A;
+    out property <color> frost: #EEF3F8;
+    out property <color> card: #FFFFFF;
+    out property <color> sunk: #E2EAF2;
+    out property <color> guava: #F4727E;
+    out property <color> guava-hover: #F78A94;
+    out property <color> ink-cta: #020A17;
+    out property <color> ink-mid: #2F4666;
+    out property <color> ink-soft: #4C6280;
+    out property <color> border: #0F4C9E24;
+    out property <image> logo: @image-url("../usr/share/icons/hicolor/scalable/apps/yetinanny.svg");
+}
+
+// yetiwelcome's button, plus `enabled`.
+component Button inherits Rectangle {
+    in property <string> text;
+    in property <bool> cta;
+    in property <bool> enabled: true;
+    callback clicked;
+
+    accessible-role: button;
+    accessible-label: text;
+    accessible-enabled: enabled;
+    accessible-action-default => { if (enabled) { clicked(); } }
+    forward-focus: focus;
+    horizontal-stretch: 0;
+    min-width: label.preferred-width + 32px;
+    min-height: 38px;
+    border-radius: 8px;
+    opacity: enabled ? 1 : 0.45;
+    // Press feedback on pointer-down, before the click lands.
+    background: cta
+        ? (touch.pressed ? Brand.guava.darker(0.12) : touch.has-hover ? Brand.guava-hover : Brand.guava)
+        : (touch.pressed ? Brand.sapphire-deep : touch.has-hover ? Brand.sapphire-hover : Brand.sapphire);
+    animate background { duration: 100ms; easing: ease-out; }
+
+    focus := FocusScope {
+        width: 100%;
+        height: 100%;
+        enabled: root.enabled;
+        key-pressed(event) => {
+            if (event.text == " " || event.text == Key.Return) {
+                root.clicked();
+                return accept;
+            }
+            reject
+        }
+    }
+
+    touch := TouchArea {
+        width: 100%;
+        height: 100%;
+        enabled: root.enabled;
+        mouse-cursor: root.enabled ? pointer : default;
+        clicked => { root.clicked(); }
+    }
+
+    label := Text {
+        width: 100%;
+        height: 100%;
+        text: root.text;
+        color: cta ? Brand.ink-cta : #FFFFFF;
+        font-size: 14px;
+        font-weight: 600;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    Rectangle {
+        x: -4px;
+        y: -4px;
+        width: parent.width + 8px;
+        height: parent.height + 8px;
+        border-radius: 11px;
+        border-width: focus.has-focus ? 3px : 0;
+        border-color: Brand.sapphire-deep;
+    }
+}
+
+// A message with a colored stripe on the left: guava for problems, sapphire for pending work.
+component Notice inherits Rectangle {
+    in property <color> accent: Brand.guava;
+    background: Brand.card;
+    border-radius: 8px;
+    border-width: 1px;
+    border-color: Brand.border;
+    clip: true;
+
+    Rectangle {
+        x: 0;
+        width: 4px;
+        background: root.accent;
+    }
+
+    HorizontalLayout {
+        padding: 12px;
+        padding-left: 16px;
+        spacing: 12px;
+        alignment: stretch;
+        @children
+    }
+}
+
+export component MainWindow inherits Window {
+    in property <[StandardListViewItem]> domains;
+    // Set by Rust: domains saved to the file but not yet in /etc/hosts.
+    in property <bool> pending;
+    in property <string> save-error;
+    in property <string> apply-error;
+    // The cleaned-up text of the last rejected domain, as upstream showed it.
+    in-out property <bool> show-invalid;
+    in-out property <string> invalid;
+
+    // Adds what was typed; returns the index of the new row, or -1.
+    callback add(string) -> int;
+    callback remove(int);
+    callback apply();
+
+    title: @tr("Bloqueador de dominios");
+    icon: Brand.logo;
+    background: Brand.frost;
+    min-width: 420px;
+    preferred-width: 560px;
+    min-height: 480px;
+    preferred-height: 640px;
+    default-font-size: 14px;
+
+    function submit() {
+        let row = root.add(entry.text);
+        if (!root.show-invalid) {
+            entry.text = "";
+        }
+        if (row >= 0) {
+            list.set-current-item(row);
+        }
+    }
+
+    VerticalLayout {
+        padding: 24px;
+        spacing: 16px;
+
+        HorizontalLayout {
+            spacing: 14px;
+            Image {
+                source: Brand.logo;
+                width: 44px;
+                height: 44px;
+                accessible-role: none;
+            }
+            VerticalLayout {
+                alignment: center;
+                spacing: 2px;
+                Text {
+                    text: @tr("Bloqueador de dominios");
+                    font-size: 22px;
+                    font-weight: 700;
+                    letter-spacing: -0.2px;
+                    color: Brand.sapphire-deep;
+                }
+                Text {
+                    text: @tr("Los sitios de esta lista no abren en este equipo.");
+                    color: Brand.ink-soft;
+                    wrap: word-wrap;
+                }
+            }
+        }
+
+        HorizontalLayout {
+            spacing: 10px;
+            entry := LineEdit {
+                placeholder-text: @tr("ejemplo.com");
+                accessible-label: @tr("Dominio que quieres bloquear");
+                accepted => { root.submit(); }
+                edited => { root.show-invalid = false; }
+            }
+            Button {
+                text: @tr("Bloquear");
+                enabled: entry.text != "";
+                clicked => { root.submit(); }
+            }
+        }
+
+        if root.show-invalid: Notice {
+            VerticalLayout {
+                spacing: 6px;
+                Text {
+                    text: @tr("{} no es un nombre de dominio válido.", root.invalid);
+                    color: Brand.sapphire-deep;
+                    font-weight: 600;
+                    wrap: word-wrap;
+                }
+                Text {
+                    text: @tr("Los nombres de dominio deben empezar y terminar con una letra o un número, y solo pueden tener letras, números, puntos y guiones.");
+                    color: Brand.ink-mid;
+                    wrap: word-wrap;
+                }
+                Text {
+                    text: @tr("Ejemplo: mi.dominio1.com");
+                    color: Brand.ink-soft;
+                }
+            }
+        }
+
+        if root.save-error != "": Notice {
+            Text {
+                text: @tr("No se pudo guardar la lista: {}", root.save-error);
+                color: Brand.sapphire-deep;
+                wrap: word-wrap;
+            }
+        }
+
+        HorizontalLayout {
+            spacing: 10px;
+            Text {
+                text: @tr("Dominios bloqueados: {}", root.domains.length);
+                font-weight: 600;
+                color: Brand.ink-mid;
+                vertical-alignment: center;
+                horizontal-stretch: 1;
+            }
+            Button {
+                text: @tr("Desbloquear");
+                enabled: list.current-item >= 0;
+                clicked => {
+                    root.remove(list.current-item);
+                    list.current-item = -1;
+                }
+            }
+        }
+
+        Rectangle {
+            vertical-stretch: 1;
+            min-height: 160px;
+            list := StandardListView {
+                width: 100%;
+                height: 100%;
+                model: root.domains;
+            }
+            if root.domains.length == 0: Text {
+                text: @tr("Aún no hay dominios bloqueados.");
+                color: Brand.ink-soft;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+        }
+
+        if root.pending || root.apply-error != "": Notice {
+            accent: Brand.sapphire;
+            VerticalLayout {
+                spacing: 4px;
+                horizontal-stretch: 1;
+                Text {
+                    text: @tr("Cambios sin aplicar");
+                    font-weight: 600;
+                    color: Brand.sapphire-deep;
+                }
+                Text {
+                    text: root.apply-error != ""
+                        ? @tr("No se pudo abrir Konsole: {}. Aplica los cambios en una terminal con:", root.apply-error)
+                        : @tr("La lista ya está guardada. El bloqueo empieza a valer cuando se reconstruye el sistema con:");
+                    color: Brand.ink-mid;
+                    wrap: word-wrap;
+                }
+                Text {
+                    text: "doas nixos-rebuild switch";
+                    font-family: "monospace";
+                    color: Brand.sapphire-deep;
+                }
+            }
+            VerticalLayout {
+                alignment: center;
+                Button {
+                    text: @tr("Aplicar ahora");
+                    cta: true;
+                    clicked => { root.apply(); }
+                }
+            }
+        }
+    }
+}
